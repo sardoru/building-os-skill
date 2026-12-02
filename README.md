@@ -367,6 +367,7 @@ After `/building-os` finishes building your new property directory (`~/PMS-ARRIV
    ```bash
    npx supabase db push
    ```
+   Optional integration secrets (`SLACK_WEBHOOK_URL`, `RESEND_API_KEY`, `UNIFI_ACCESS_API_TOKEN`) are server-side only (never prefix with `NEXT_PUBLIC_`) and must only be accessed from server-side Next.js Route Handlers (e.g. `app/api/alerts/slack/route.ts`) or Server Actions.
 3. **Fine-tune dynamic pricing events:**
    Review the 8-12 generated city events and `rateMultiplier` curves inside `src/config/property.ts`.
 4. **Deploy to production:**
