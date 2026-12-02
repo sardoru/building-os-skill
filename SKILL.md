@@ -113,7 +113,7 @@ Replace only the `export const property: PropertyConfig = { ... }` object with t
 ## 5. Update Project Files & Optional Agentic Discovery
 
 1. **package.json:** Update `"name"` to `${SLUG}-pms`.
-2. **.env.local:** Create from `templates/env.example` with placeholder Supabase and optional integration keys (note: the app runs with deterministic mock data before Supabase is connected).
+2. **.env.local:** Create from `templates/env.example` with placeholder Supabase and optional integration keys (note: the app runs with deterministic mock data before Supabase is connected). Keep `SLACK_WEBHOOK_URL` strictly server-side (never `NEXT_PUBLIC_SLACK_WEBHOOK_URL`) — Slack incoming webhook URLs are sensitive bearer credentials and must not be inlined into client bundles served on public routes (`/kiosk`, `/display`, `/apply`, `/maint-request`). Ensure all Slack alert notifications in the cloned PMS are routed through server-side Next.js Route Handlers (e.g. `app/api/alerts/slack/route.ts`) or Server Actions rather than reading the webhook URL in client components; if any client code references `NEXT_PUBLIC_SLACK_WEBHOOK_URL`, refactor it to dispatch server-side via `SLACK_WEBHOOK_URL`.
 3. **Agentic Discovery (recommended):** If the user opted in during Round 2, generate `public/.well-known/hotel.md` from `templates/hotel.md.template` populated with the property's name, city, room rates, check-in/out times, and direct booking URL (see `reference/agentic-discovery.md`).
 
 ## 6. Install & Build Verification
