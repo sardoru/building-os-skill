@@ -53,7 +53,7 @@ This repository packages the official **Claude Code skill** (`/building-os`) tha
 - **Full mixed-use PMS super-app** with Dashboard, Front Desk & Arrivals Hub, Gantt Tape Chart, Sweep-Line Collision Detection, Housekeeping Kanban, 3-Tier Maintenance, 8-Stage Rehab Pipeline, 12-Stage Prospect Leasing, Rent Ledger, Automated PDF Leases/Notices, and UniFi Access PIN provisioning.
 - **6 standalone public / kiosk views** (`/display` lobby TV, `/kiosk` iPad check-in with e-signature, `/hk-board` touchscreen housekeeping board, `/maint-request`, `/maint-board`, and `/apply`).
 - **Zero-setup deterministic mock mode** so the generated app boots and demos immediately before connecting Supabase.
-- **Optional AI-agent discovery scaffolding** (`/.well-known/hotel.md`) aligned with the **ADAPT Alliance** ([hotelmcp.org](https://www.hotelmcp.org/about)) open direct-booking standard.
+- **Optional AI-agent discovery scaffolding** (`/.well-known/hotel.md` and `/.well-known/mcp.json`) aligned with the **ADAPT Alliance** ([hotelmcp.org](https://www.hotelmcp.org/about)) open direct-booking standard.
 
 ---
 
@@ -149,7 +149,7 @@ flowchart TD
     A["1. Parse CLI Arguments<br/>name, city, state, floors, units"] --> B["2. 3-Round Interactive Interview<br/>Layout · Pricing · Legal & Branding"]
     B --> C["3. Clone Template Repo<br/>gh repo clone sardoru/building-os<br/>Strip history & git init main"]
     C --> D["4. Generate src/config/property.ts<br/>Typed floors, modes, rates, 8-12 local events"]
-    D --> E["5. Wire Project Metadata<br/>package.json · .env.local · optional hotel.md"]
+    D --> E["5. Wire Project Metadata<br/>package.json · .env.local · optional hotel.md & mcp.json"]
     E --> F["6. Install & Verify Build<br/>npm install && npx next build"]
     F -->|Build Error| G["Auto-Inspect & Repair Config"]
     G --> F
@@ -166,7 +166,7 @@ Rather than dumping a 40-field YAML form on you, the skill gathers operational s
 | Round | Focus | Questions Collected | Smart Defaults |
 |-------|-------|---------------------|----------------|
 | **Round 1** | Unit Layout & Modes | Units per floor, bedroom mix (Studio/1BR/2BR/3BR), special units (penthouses, two-story lofts, merged units), floor mode split (`STR` / `LTR` / `WTW`) | Even distribution across floors and modes |
-| **Round 2** | Pricing, Ops & AI Discovery | Base nightly rates, base monthly rents, check-in/out times, cleaning fee, tax %, management fee %, opt-in for `/.well-known/hotel.md` | Studio `$89/nt` to 4BR `$350/nt`, `+$5/fl` elevation premium, `15:00`/`11:00`, `9.75%` tax |
+| **Round 2** | Pricing, Ops & AI Discovery | Base nightly rates, base monthly rents, check-in/out times, cleaning fee, tax %, management fee %, opt-in for `/.well-known/hotel.md` & `/.well-known/mcp.json` | Studio `$89/nt` to 4BR `$350/nt`, `+$5/fl` elevation premium, `15:00`/`11:00`, `9.75%` tax |
 | **Round 3** | Identity & Legal | Owner entity name, management entity name, brand hex color, state eviction / landlord-tenant statute | `#E29A2B` primary accent, standard state placeholders |
 
 In Step 4, Claude also researches your property's city and automatically generates **8-12 local demand events** (major sports games, music festivals, conventions, and holiday weekends) with `expectedDemand` tiers and dynamic `rateMultiplier` values.
@@ -301,7 +301,7 @@ sequenceDiagram
   <img src="assets/protocol-workbench.png" alt="Building OS Live AI Agent Simulator and Protocol Console" width="100%" />
 </p>
 
-See [reference/agentic-discovery.md](reference/agentic-discovery.md) and [templates/hotel.md.template](templates/hotel.md.template) to publish live discovery endpoints on your property domain.
+See [reference/agentic-discovery.md](reference/agentic-discovery.md), [templates/hotel.md.template](templates/hotel.md.template), and [templates/mcp.json.template](templates/mcp.json.template) to publish live discovery endpoints on your property domain.
 
 ---
 
@@ -341,7 +341,8 @@ building-os-skill/
 │   └── agentic-discovery.md             # /.well-known/hotel.md, mcp.json, and llms.txt spec
 ├── templates/
 │   ├── env.example                      # Annotated .env.local template
-│   └── hotel.md.template                # Starter agentic markdown booking sheet
+│   ├── hotel.md.template                # Starter agentic markdown booking sheet
+│   └── mcp.json.template                # Starter MCP tool descriptor
 └── assets/
     ├── hero-banner.png                  # Building OS Solari Dispatch hero card
     ├── skill-installer.png              # Claude Code skill installer panel

@@ -1,0 +1,11 @@
+{
+  "name": "{{PROPERTY_NAME}} AI Booking Agent",
+  "version": "1.0.0",
+  "tools": [
+    { "name": "search_availability", "description": "Search room availability and rates" },
+    { "name": "get_rates", "description": "Get real-time direct rates" },
+    { "name": "get_property", "description": "Get property amenities and policies" },
+    { "name": "create_booking", "description": "Direct commission-capped booking" },
+    { "name": "cancel_booking", "description": "Cancel an existing reservation" }
+  ]
+}
