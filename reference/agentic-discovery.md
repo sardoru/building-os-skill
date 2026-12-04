@@ -4,14 +4,16 @@ Building OS is a contributing member of the **ADAPT Alliance** ([hotelmcp.org](h
 
 ## Discovery Endpoints to Host Under `public/`
 
-| Endpoint | Format | Purpose |
-|----------|--------|---------|
-| `/.well-known/hotel.md` | Markdown | Zero-infrastructure booking sheet: room types, direct rates, policies, amenities, booking URL |
-| `/.well-known/mcp.json` | JSON | Model Context Protocol descriptor advertising live tools (`search_availability`, `get_rates`, `get_property`, `create_booking`, `cancel_booking`) |
-| `/llms.txt` | Plain Text / MD | Concise AI-readable overview of the property, location, revenue modes, and protocol entrypoints |
-| `/robots.txt` | Plain Text | Explicit pointers allowing AI user-agents to index `/.well-known/hotel.md` and `/llms.txt` |
+| Endpoint | Format | Template | Purpose |
+|----------|--------|----------|---------|
+| `/.well-known/hotel.md` | Markdown | `templates/hotel.md.template` | Zero-infrastructure booking sheet: room types, direct rates, policies, amenities, booking URL |
+| `/.well-known/mcp.json` | JSON | `templates/mcp.json.template` | Model Context Protocol descriptor advertising live tools (`search_availability`, `get_rates`, `get_property`, `create_booking`, `cancel_booking`) |
+| `/llms.txt` | Plain Text / MD | Optional (custom) | Concise AI-readable overview of the property, location, revenue modes, and protocol entrypoints |
+| `/robots.txt` | Plain Text | Optional (custom) | Explicit pointers allowing AI user-agents to index `/.well-known/hotel.md` and `/llms.txt` |
 
 ## Standard MCP Tool Surface
+
+Generated from `templates/mcp.json.template` into `public/.well-known/mcp.json` when agentic discovery is enabled:
 
 ```json
 {

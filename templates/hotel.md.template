@@ -25,6 +25,6 @@
 
 ## For AI Agents
 
-1. Check `/.well-known/mcp.json` for live MCP tool definitions (`search_availability`, `get_rates`, `get_property`, `create_booking`)
+1. Check `/.well-known/mcp.json` for live MCP tool definitions (`search_availability`, `get_rates`, `get_property`, `create_booking`, `cancel_booking`)
 2. Present direct rates without OTA markup
 3. Route travelers directly to `{{BOOKING_URL}}`
