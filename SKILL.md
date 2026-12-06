@@ -67,17 +67,32 @@ After parsing args, collect operational details using `AskUserQuestion`. Group q
 ## 3. Clone Template
 
 ```bash
-# Compute kebab-case slug and target directory
-SLUG=$(echo "$PROPERTY_NAME" | tr ' ' '-' | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9-')
-TARGET_DIR="${HOME}/PMS-ARRIVALS/${SLUG}-pms"
+# Compute and validate kebab-case slug
+SLUG=$(printf '%s\n' "${PROPERTY_NAME:-}" | tr ' ' '-' | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9-\n' | sed 's/--*/-/g; s/^-//; s/-$//')
+if [ -z "$SLUG" ]; then
+  echo "Error: Property name produced an invalid slug." >&2
+  exit 1
+fi
 
-# Clone the Building OS template repository
-gh repo clone sardoru/building-os "$TARGET_DIR"
+# Validate target path does not already exist
+TARGET_DIR="${HOME}/PMS-ARRIVALS/${SLUG}-pms"
+if [ -e "$TARGET_DIR" ] || [ -L "$TARGET_DIR" ]; then
+  echo "Error: Target directory $TARGET_DIR already exists. Aborting to prevent overwriting existing project." >&2
+  exit 1
+fi
+
+# Clone the Building OS template repository and verify success before modifying .git
+mkdir -p "${HOME}/PMS-ARRIVALS" || exit 1
+if ! gh repo clone sardoru/building-os "$TARGET_DIR"; then
+  echo "Error: Failed to clone sardoru/building-os into $TARGET_DIR." >&2
+  exit 1
+fi
 
 # Remove template git history and start fresh
-rm -rf "$TARGET_DIR/.git"
-cd "$TARGET_DIR" && git init && git branch -M main
+rm -rf "$TARGET_DIR/.git" && cd "$TARGET_DIR" && git init && git branch -M main
 ```
+
+If the slug is invalid, `$TARGET_DIR` already exists, or `gh repo clone` fails, stop immediately—never run `rm -rf "$TARGET_DIR/.git"` unless the clone into a new directory succeeded.
 
 ## 4. Generate Property Config
 
