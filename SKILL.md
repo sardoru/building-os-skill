@@ -24,6 +24,7 @@ For full interface definitions, module routes, and AI-agent discovery specs, rea
 - `reference/agentic-discovery.md` - `/.well-known/hotel.md`, `/.well-known/mcp.json`, and `/llms.txt` setup
 - `templates/env.example` - environment variables for Supabase, timezone, Slack, Resend, and UniFi Access
 - `templates/hotel.md.template` - starter agentic booking sheet template
+- `templates/mcp.json.template` - starter Model Context Protocol descriptor for `/.well-known/mcp.json`
 
 ## 1. Parse Arguments
 
@@ -56,7 +57,7 @@ After parsing args, collect operational details using `AskUserQuestion`. Group q
 - Base nightly rates by bedroom count (Studio / 1BR / 2BR / 3BR)
 - Base monthly rents by bedroom count
 - Check-in / check-out times (default: `15:00` / `11:00`)
-- Cleaning fee, local tax rate, management fee %, and whether to generate `/.well-known/hotel.md` for AI-agent discovery
+- Cleaning fee, local tax rate, management fee %, and whether to generate AI-agent discovery endpoints (`/.well-known/hotel.md` and `/.well-known/mcp.json`)
 
 ### Round 3 - Identity & Legal
 - Owner entity name
@@ -129,7 +130,11 @@ Replace only the `export const property: PropertyConfig = { ... }` object with t
 
 1. **package.json:** Update `"name"` to `${SLUG}-pms`.
 2. **.env.local:** Create from `templates/env.example` with placeholder Supabase and optional integration keys (note: the app runs with deterministic mock data before Supabase is connected). Keep `SLACK_WEBHOOK_URL` strictly server-side (never `NEXT_PUBLIC_SLACK_WEBHOOK_URL`) — Slack incoming webhook URLs are sensitive bearer credentials and must not be inlined into client bundles served on public routes (`/kiosk`, `/display`, `/apply`, `/maint-request`). Ensure all Slack alert notifications in the cloned PMS are routed through server-side Next.js Route Handlers (e.g. `app/api/alerts/slack/route.ts`) or Server Actions rather than reading the webhook URL in client components; if any client code references `NEXT_PUBLIC_SLACK_WEBHOOK_URL`, refactor it to dispatch server-side via `SLACK_WEBHOOK_URL`.
-3. **Agentic Discovery (recommended):** If the user opted in during Round 2, generate `public/.well-known/hotel.md` from `templates/hotel.md.template` populated with the property's name, city, room rates, check-in/out times, and direct booking URL (see `reference/agentic-discovery.md`).
+3. **Agentic Discovery (recommended):** If the user opted in during Round 2, generate both `public/.well-known/hotel.md` (from `templates/hotel.md.template`) and `public/.well-known/mcp.json` (from `templates/mcp.json.template`) so the `/.well-known/mcp.json` reference in `hotel.md` resolves without a 404 (see `reference/agentic-discovery.md`). Populate all template placeholders systematically from `src/config/property.ts`:
+   - `{{PROPERTY_NAME}}` -> `property.name` (JSON-escaped in `mcp.json`)
+   - `{{DOMAIN}}` -> `metadataBaseUrl` (without a trailing slash, e.g., `https://${SLUG}.vercel.app`)
+   - `{{BOOKING_URL}}` -> user-provided direct booking URL, or `metadataBaseUrl` by default
+   - `{{ADDRESS}}`, `{{CITY}}`, `{{STATE}}`, `{{ZIP}}`, `{{TOTAL_UNITS}}`, `{{TOTAL_FLOORS}}`, `{{MODES}}` (comma-separated active floor modes), `{{STUDIO_NIGHTLY}}` / `{{STUDIO_MONTHLY}}`, `{{ONE_BED_NIGHTLY}}` / `{{ONE_BED_MONTHLY}}`, `{{TWO_BED_NIGHTLY}}` / `{{TWO_BED_MONTHLY}}`, `{{CHECK_IN_TIME}}`, `{{CHECK_OUT_TIME}}` -> corresponding values from `src/config/property.ts`
 
 ## 6. Install & Build Verification
 
